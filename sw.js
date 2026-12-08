@@ -1,5 +1,5 @@
 // Offline support: network first (so updates arrive), cached copy when offline.
-const CACHE = 'choir-recorder-v1';
+const CACHE = 'choir-recorder-v2';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/util.js', 'js/db.js', 'js/engine.js', 'js/capture-worklet.js', 'js/comp.js',

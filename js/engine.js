@@ -63,13 +63,20 @@ export async function enableMic(deviceId) {
   }
   const audio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
   if (deviceId) audio.deviceId = { exact: deviceId };
+  // iOS: the audio session must allow recording *before* asking for the mic,
+  // otherwise Safari fails with "AudioSession category is not compatible with audio capture".
+  setSession('play-and-record');
+  const get = () => navigator.mediaDevices.getUserMedia({ audio });
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio });
+    stream = await get();
   } catch (e) {
     if (deviceId && e.name === 'OverconstrainedError') {
       delete audio.deviceId;
-      stream = await navigator.mediaDevices.getUserMedia({ audio });
+      stream = await get();
+    } else if (/AudioSession|audio capture/i.test(String(e && e.message))) {
+      setSession('auto');
+      stream = await get();
     } else throw e;
   }
   setSession('play-and-record');
